@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pcie-link-layer-uvm" tests="20" failures="0">
+  <testcase classname="pcie_dll" name="clean.seed1" time="8.1"></testcase>
+  <testcase classname="pcie_dll" name="clean.seed2" time="5.8"></testcase>
+  <testcase classname="pcie_dll" name="clean.seed3" time="5.9"></testcase>
+  <testcase classname="pcie_dll" name="clean.seed4" time="5.8"></testcase>
+  <testcase classname="pcie_dll" name="clean.seed5" time="6.0"></testcase>
+  <testcase classname="pcie_dll" name="clean.seed6" time="5.9"></testcase>
+  <testcase classname="pcie_dll" name="clean.seed7" time="5.9"></testcase>
+  <testcase classname="pcie_dll" name="clean.seed8" time="6.0"></testcase>
+  <testcase classname="pcie_dll" name="clean.seed9" time="5.9"></testcase>
+  <testcase classname="pcie_dll" name="clean.seed10" time="5.8"></testcase>
+  <testcase classname="pcie_dll" name="clean.seed11" time="6.0"></testcase>
+  <testcase classname="pcie_dll" name="clean.seed12" time="5.7"></testcase>
+  <testcase classname="pcie_dll.mutation" name="BUG_LCRC_NO_SEQ" time="7.8"></testcase>
+  <testcase classname="pcie_dll.mutation" name="BUG_REPLAY_SKIP" time="7.8"></testcase>
+  <testcase classname="pcie_dll.mutation" name="BUG_PURGE_OFF_BY_ONE" time="8.7"></testcase>
+  <testcase classname="pcie_dll.mutation" name="BUG_TIMER_NO_RESET" time="9.4"></testcase>
+  <testcase classname="pcie_dll.mutation" name="BUG_NAK_IGNORED" time="9.5"></testcase>
+  <testcase classname="pcie_dll.mutation" name="BUG_CREDIT_OFF_BY_ONE" time="9.3"></testcase>
+  <testcase classname="pcie_dll.mutation" name="BUG_RX_LCRC_IGNORED" time="9.5"></testcase>
+  <testcase classname="pcie_dll.mutation" name="BUG_RX_DUP_DELIVER" time="8.2"></testcase>
+</testsuite>

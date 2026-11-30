@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Verilator
+        run: sudo apt-get update && sudo apt-get install -y verilator
+      - name: Lint RTL
+        run: |
+          verilator --version
+          verilator --lint-only -Wall -Wno-fatal -Wno-UNUSEDSIGNAL --top-module pcie_dll rtl/pcie_dll.sv
+
+  smoke:
+    needs: lint
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { variant: clean,                 expect: pass }
+          - { variant: BUG_LCRC_NO_SEQ,       expect: fail }
+          - { variant: BUG_REPLAY_SKIP,       expect: fail }
+          - { variant: BUG_PURGE_OFF_BY_ONE,  expect: fail }
+          - { variant: BUG_TIMER_NO_RESET,    expect: fail }
+          - { variant: BUG_NAK_IGNORED,       expect: fail }
+          - { variant: BUG_CREDIT_OFF_BY_ONE, expect: fail }
+          - { variant: BUG_RX_LCRC_IGNORED,   expect: fail }
+          - { variant: BUG_RX_DUP_DELIVER,    expect: fail }
+    name: smoke (${{ matrix.variant }}, expect ${{ matrix.expect }})
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Verilator
+        run: sudo apt-get update && sudo apt-get install -y verilator
+      - name: Build
+        run: |
+          DEF=""
+          if [ "${{ matrix.variant }}" != "clean" ]; then DEF="-D${{ matrix.variant }}"; fi
+          verilator --binary --timing --assert -Wno-fatal -Wno-lint -Wno-style $DEF \
+            --top-module tb_smoke -o smoke \
+            sva/pcie_dll_sva.sv rtl/pcie_dll.sv tb/smoke/tb_smoke.sv
+      - name: Run
+        run: |
+          set +e
+          timeout 600 ./obj_dir/smoke +NUM_TXN=3000 > smoke.log 2>&1
+          set -e
+          grep -E "SMOKE_RESULT|SMOKE_ERROR" smoke.log | head -20 || true
+          grep -E "SVA " smoke.log | head -5 || true
+          if grep -q "SMOKE_RESULT pass=1" smoke.log; then got=pass; else got=fail; fi
+          echo "result: $got (expected ${{ matrix.expect }})"
+          test "$got" = "${{ matrix.expect }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-${{ matrix.variant }}
+          path: smoke.log
